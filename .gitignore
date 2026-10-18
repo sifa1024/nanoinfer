@@ -1,0 +1,13 @@
+build/
+
+
+*bin
+*safetensors
+
+__pycache__/
+python/
+.venv/
+
+.vscode/
+.idea/
+.DS_Store

@@ -8,4 +8,4 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-add_executable(gpt2 src/main.cpp)
+add_executable(gpt2 src/main.cpp src/gpt2.cpp)
