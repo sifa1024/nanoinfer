@@ -1,0 +1,3 @@
+/mnt/d/LLM/build/CMakeFiles/gpt2.dir
+/mnt/d/LLM/build/CMakeFiles/edit_cache.dir
+/mnt/d/LLM/build/CMakeFiles/rebuild_cache.dir
