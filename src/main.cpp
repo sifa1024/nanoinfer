@@ -1,12 +1,24 @@
 #include <iostream>
 #include "gpt2.h"
+#include "ops.h"
+#include "check.h"
 
 int main() {
     GPT2Weights w = load_weights("gpt2_124M.bin");
-    const auto& c = w.config;
-    std::cout << "layers=" << c.n_layer << " heads=" << c.n_head
-              << " embd=" << c.n_embd << "\n";
-    std::cout << "params=" << w.data.size() << "\n";
-    std::cout << "wte[0:3] = " << w.wte[0] << " " << w.wte[1] << " " << w.wte[2] << "\n";
-    std::cout << "lnf_b[0:3] = " << w.lnf_b[0] << " " << w.lnf_b[1] << " " << w.lnf_b[2] << "\n";
+    std::vector<int> tokens =  read_ints("ref/tokens.bin");
+    int T = tokens.size();
+    int C = w.config.n_embd; 
+
+    std::vector<float> emb(T * C);
+    embed(emb.data(), tokens.data(), w.wte, w.wpe, T, C);   
+
+    std::vector<float> ln1(T * C);
+    layernorm(ln1.data(), emb.data(), w.layers[0].ln1_w, w.layers[0].ln1_b, T, C);
+
+    std::vector<float> qkv(T * 3 * C);
+    matmul(qkv.data(), ln1.data(), w.layers[0].attn_w, w.layers[0].attn_b, T, C, 3 * C);
+
+    std::vector<float> qkv_ref = read_floats("ref/h0_qkv.bin");
+    std::cout << "chain max diff: "
+          << max_abs_diff(qkv.data(), qkv_ref.data(), qkv.size()) << "\n";
 }
