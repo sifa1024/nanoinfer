@@ -1,6 +1,8 @@
 #include "ops.h"
 #include <cmath>
 #include <iostream>
+#include <vector>
+#include <algorithm>
 
 
 void matmul(float* out, const float* in, const float* weight, const float* bias, int T, int in_dim, int out_dim) {
@@ -44,5 +46,54 @@ void layernorm(float* out, const float* in, const float* weight, const float* bi
         for (int c = 0; c < C; c++){
             out[t * C + c] = (in[t * C + c] - mean) * rstd * weight[c] + bias[c];
         }   
+    }
+}
+
+
+void attention(float* out, const float* qkv, int T, int C, int n_head) {
+    const int hd = C / n_head;
+    const float scale = 1.0f / std::sqrt((float)hd);
+    std::vector<float> scores(T);
+
+    for (int t= 0; t < T; t++) {
+        for (int h = 0; h < n_head; ++h) {
+            const float* q = qkv + t * 3 * C + h * hd;
+            for (int t2 = 0; t2 <= t; ++t2) {
+                const float* k = qkv + t2 * 3 * C + C + h * hd;
+
+                float dot = 0.0f;
+                for (int d = 0; d < hd; ++d){
+                    dot += q[d] * k[d];
+                }
+                scores[t2] = dot * scale;
+            }
+            softmax(scores.data(), t + 1);
+
+            for(int d = 0; d < hd; ++d) {
+                float sum = 0.0f;
+                for (int t2 = 0; t2 <= t; ++t2) {
+                    const float* v = qkv + t2 * 3 * C + 2 * C + h * hd;
+                    sum += v[d] * scores[t2];
+                }
+                out[t * C + h * hd + d] = sum;
+            }
+            
+        }
+    }
+}
+
+
+void softmax(float* x, int n) {
+    float max_x = *std::max_element(x, x + n);
+    
+    float sum = 0.0f;
+    for(int i = 0; i < n; ++i) {
+        x[i] = exp(x[i] - max_x);
+        sum += x[i];
+    }
+
+    float inv_sum = 1.0f / sum;
+    for(int i = 0; i < n; ++i) {
+        x[i] *= inv_sum;
     }
 }
