@@ -97,3 +97,28 @@ void softmax(float* x, int n) {
         x[i] *= inv_sum;
     }
 }
+
+void gelu(float* out, const float* in, int n) {
+    float c = 0.7978845608f;
+    for(int i = 0; i < n; ++i) {
+        out[i] = 0.5 * in[i] * (1 + std::tanh(c * (in[i] + 0.044715 * in[i] * in[i] * in[i])));
+    }
+}
+
+void residual_add(float* x, const float* y, int n) {
+    for(int i  = 0; i < n; ++i){
+        x[i] += y[i];
+    }
+}
+
+void lm_head(float* logits, const float* x, const float* wte, int T, int C, int V) {
+    for (int t = 0; t < T; ++t){
+        for(int v = 0; v < V; ++v) {
+            float sum = 0.0f;
+            for(int c = 0; c < C; ++c) {
+                sum += x[C * t + c] * wte[C * v + c];
+            }
+            logits[V * t + v] = sum;
+        }
+    }
+}

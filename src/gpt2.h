@@ -28,3 +28,7 @@ struct GPT2Weights {
 };
 
 GPT2Weights load_weights(const std::string& path);
+
+void transformer_block(float* x, const LayerWeights& w, int T, int C, int n_head);
+
+std::vector<float> forward(const GPT2Weights& w, const std::vector<int32_t>& tokens);

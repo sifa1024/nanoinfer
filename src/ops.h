@@ -11,3 +11,9 @@ void layernorm(float* out, const float* in, const float* weight, const float* bi
 void attention(float* out, const float* qkv, int T, int C, int n_head);
 
 void softmax(float* x, int n);
+
+void gelu(float* out, const float* in, int n);
+
+void residual_add(float* x, const float* y, int n);
+
+void lm_head(float* logits, const float* x, const float* wte, int T, int C, int V);
