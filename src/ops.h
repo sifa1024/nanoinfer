@@ -17,3 +17,4 @@ void gelu(float* out, const float* in, int n);
 void residual_add(float* x, const float* y, int n);
 
 void lm_head(float* logits, const float* x, const float* wte, int T, int C, int V);
+

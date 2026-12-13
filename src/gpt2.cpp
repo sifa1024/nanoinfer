@@ -1,5 +1,7 @@
 #include <fstream>
 #include <stdexcept>
+#include <algorithm>
+#include <cmath>
 #include "gpt2.h"
 #include "ops.h"
 
@@ -130,4 +132,37 @@ std::vector<float> forward(const GPT2Weights& w, const std::vector<int32_t>& tok
     lm_head(logits.data(), lnf_last, w.wte, 1, C, V);
 
     return logits;
+}
+
+
+
+std::vector<int32_t> generate(const GPT2Weights& w, std::vector<int32_t> tokens, int max_new_tokens, float temperature, std::mt19937& rng) {
+    for (int t = 0; t < max_new_tokens; ++t) {
+        std::vector<float> logits = forward(w, tokens);
+        int next_id = sample(logits, temperature, rng);
+        tokens.push_back(next_id);
+    }
+
+    return tokens;
+}
+
+int sample(std::vector<float>& logits, float temperature, std::mt19937& rng) {
+    if(temperature == 0){
+        return std::max_element(logits.begin(), logits.end()) - logits.begin();
+    }
+
+    std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+    float r = dist(rng);
+
+    
+    for (int i = 0; i < logits.size(); ++i){
+        logits[i] = logits[i] / temperature;
+    }
+    softmax(logits.data(), logits.size());
+    int i = 0;
+    float sum = 0.0f;
+    while((sum <= r) && (i < logits.size())){
+        sum += logits[i++];
+    }
+    return i - 1;
 }

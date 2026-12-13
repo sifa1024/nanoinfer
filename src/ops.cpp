@@ -7,12 +7,13 @@
 
 void matmul(float* out, const float* in, const float* weight, const float* bias, int T, int in_dim, int out_dim) {
     for (int t = 0; t < T; ++t){
-        for (int o = 0; o < out_dim; ++o){
-            float sum = bias[o];
-            for(int i = 0; i < in_dim; ++i){
-                sum += in[t * in_dim + i] * weight[i * out_dim + o];
+        for(int o = 0; o < out_dim; ++o){ 
+            out[t * out_dim + o] = bias[o];
+        }
+        for (int i = 0; i < in_dim; ++i){
+            for(int o = 0; o < out_dim; ++o){
+                out[t * out_dim + o] += in[t * in_dim + i] * weight[i * out_dim + o];
             }
-            out[t * out_dim + o] = sum;
         }
     }
 }

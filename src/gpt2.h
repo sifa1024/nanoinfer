@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <random>
 
 struct GPT2Config {
     int max_seq_len;
@@ -32,3 +33,7 @@ GPT2Weights load_weights(const std::string& path);
 void transformer_block(float* x, const LayerWeights& w, int T, int C, int n_head);
 
 std::vector<float> forward(const GPT2Weights& w, const std::vector<int32_t>& tokens);
+
+std::vector<int32_t> generate(const GPT2Weights& w, std::vector<int32_t> tokens, int max_new_tokens, float temperature, std::mt19937& rng);
+
+int sample(std::vector<float>& logits, float temperature, std::mt19937& rng);
